@@ -1,1 +1,24 @@
-<p>sidebar works!</p>
+<div class="brand">
+  <mat-icon class="brand-icon">verified_user</mat-icon>
+  <div>
+    <div class="brand-title">ISO 27001</div>
+    <div class="brand-subtitle">Evidence Portal</div>
+  </div>
+</div>
+
+<mat-divider />
+
+<mat-nav-list class="nav">
+  @for (item of navItems; track item.route) {
+    <a
+      mat-list-item
+      [routerLink]="item.route"
+      routerLinkActive
+      #link="routerLinkActive"
+      [activated]="link.isActive"
+    >
+      <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+      <span matListItemTitle>{{ item.label }}</span>
+    </a>
+  }
+</mat-nav-list>

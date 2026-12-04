@@ -1,1 +1,23 @@
-<p>topbar works!</p>
+<mat-toolbar class="topbar">
+  <mat-chip-set>
+    <mat-chip highlighted>
+      <mat-icon matChipAvatar>donut_large</mat-icon>
+      {{ coverage }}% Pokriveno
+    </mat-chip>
+  </mat-chip-set>
+
+  <span class="spacer"></span>
+
+  <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput type="search" placeholder="Pretraži kontrole, dokaze..." />
+  </mat-form-field>
+
+  <div class="user">
+    <div class="avatar">{{ initials }}</div>
+    <div>
+      <div class="user-name">{{ user.name }}</div>
+      <div class="user-role">{{ user.role }}</div>
+    </div>
+  </div>
+</mat-toolbar>

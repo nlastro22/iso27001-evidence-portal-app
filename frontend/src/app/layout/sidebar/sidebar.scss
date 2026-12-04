@@ -1,0 +1,27 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+}
+
+.brand-icon {
+  color: var(--mat-sys-primary);
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.brand-title {
+  font: var(--mat-sys-title-medium);
+}
+
+.brand-subtitle {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.nav {
+  padding: 12px;
+}

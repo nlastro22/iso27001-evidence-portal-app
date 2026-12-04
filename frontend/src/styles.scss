@@ -10,13 +10,20 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
+        primary: mat.$blue-palette,
         tertiary: mat.$blue-palette,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+}
+
+:root {
+  --app-success: #1b873f;
+  --app-success-container: #d7f5df;
+  --app-warning: #b25e00;
+  --app-warning-container: #ffe3c2;
 }
 
 body {
@@ -37,3 +44,14 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+.page-title {
+  margin: 0;
+  font: var(--mat-sys-headline-medium);
+}
+
+.page-subtitle {
+  margin: 4px 0 24px;
+  font: var(--mat-sys-body-large);
+  color: var(--mat-sys-on-surface-variant);
+}

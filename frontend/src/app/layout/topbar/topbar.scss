@@ -1,0 +1,45 @@
+@use '@angular/material' as mat;
+
+.topbar {
+  gap: 24px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.search {
+  width: 100%;
+  max-width: 420px;
+
+  @include mat.form-field-density(-4);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: var(--mat-sys-title-small);
+}
+
+.user-name {
+  font: var(--mat-sys-title-small);
+  white-space: nowrap;
+}
+
+.user-role {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}
