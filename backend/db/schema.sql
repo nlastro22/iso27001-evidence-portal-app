@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS requirements (
   title              TEXT NOT NULL,
   summary            TEXT,
   parent_id          TEXT REFERENCES requirements(id),
-  cadence_policy_id  INTEGER REFERENCES cadence_policies(id)
+  cadence_policy_id  INTEGER REFERENCES cadence_policies(id),
+  sort_order         INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS evidence (
