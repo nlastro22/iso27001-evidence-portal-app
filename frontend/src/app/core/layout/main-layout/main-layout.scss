@@ -1,0 +1,19 @@
+@use '@angular/material' as mat;
+
+.layout {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 240px;
+
+  @include mat.sidenav-overrides(
+    (
+      container-background-color: var(--mat-sys-surface-container),
+    )
+  );
+}
+
+.content {
+  padding: 24px 32px;
+}
