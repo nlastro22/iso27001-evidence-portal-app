@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MatIconRegistry } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { Sidebar } from './layout/sidebar/sidebar';
-import { Topbar } from './layout/topbar/topbar';
+import { Sidebar } from './core/layout/sidebar/sidebar';
+import { Topbar } from './core/layout/topbar/topbar';
 
 @Component({
   imports: [RouterOutlet, MatSidenavModule, Sidebar, Topbar],

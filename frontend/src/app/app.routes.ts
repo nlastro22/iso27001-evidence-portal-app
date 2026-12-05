@@ -5,23 +5,23 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     title: 'Dashboard',
-    loadComponent: () => import('./feature/dashboard/dashboard').then((m) => m.Dashboard),
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
   },
   {
     path: 'katalog',
     title: 'Katalog zahtjeva',
-    loadComponent: () => import('./feature/catalog-page/catalog-page').then((m) => m.CatalogPage),
+    loadComponent: () => import('./features/catalog-page/catalog-page').then((m) => m.CatalogPage),
   },
   {
     path: 'dokazi',
     title: 'Arhiva dokaza',
     loadComponent: () =>
-      import('./feature/evidence-portal/evidence-portal').then((m) => m.EvidencePortal),
+      import('./features/evidence-portal/evidence-portal').then((m) => m.EvidencePortal),
   },
   {
     path: 'export',
     title: 'Export za reviziju',
-    loadComponent: () => import('./feature/export-page/export-page').then((m) => m.ExportPage),
+    loadComponent: () => import('./features/export-page/export-page').then((m) => m.ExportPage),
   },
   { path: '**', redirectTo: 'dashboard' },
 ];
