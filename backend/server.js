@@ -11,7 +11,6 @@ import exportRoutes from "./routes/export.routes.js";
 
 const PORT = 3000;
 
-// Mapa za uploadane datoteke dokaza (napravi se ako ne postoji)
 mkdirSync("uploads", { recursive: true });
 
 const app = express();

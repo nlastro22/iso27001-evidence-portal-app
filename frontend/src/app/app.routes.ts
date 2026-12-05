@@ -1,27 +1,45 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './features/auth/auth.guard';
+import { MainLayout } from './core/layout/main-layout/main-layout';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   {
-    path: 'dashboard',
-    title: 'Dashboard',
-    loadComponent: () => import('./feature/dashboard/dashboard').then((m) => m.Dashboard),
+    path: 'login',
+    title: 'Prijava',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login-page/login-page').then((m) => m.LoginPage),
   },
+
   {
-    path: 'katalog',
-    title: 'Katalog zahtjeva',
-    loadComponent: () => import('./feature/catalog-page/catalog-page').then((m) => m.CatalogPage),
+    path: '',
+    component: MainLayout,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        title: 'Dashboard',
+        loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'katalog',
+        title: 'Katalog zahtjeva',
+        loadComponent: () =>
+          import('./features/catalog-page/catalog-page').then((m) => m.CatalogPage),
+      },
+      {
+        path: 'dokazi',
+        title: 'Arhiva dokaza',
+        loadComponent: () =>
+          import('./features/evidence-portal/evidence-portal').then((m) => m.EvidencePortal),
+      },
+      {
+        path: 'export',
+        title: 'Export za reviziju',
+        loadComponent: () => import('./features/export-page/export-page').then((m) => m.ExportPage),
+      },
+    ],
   },
-  {
-    path: 'dokazi',
-    title: 'Arhiva dokaza',
-    loadComponent: () =>
-      import('./feature/evidence-portal/evidence-portal').then((m) => m.EvidencePortal),
-  },
-  {
-    path: 'export',
-    title: 'Export za reviziju',
-    loadComponent: () => import('./feature/export-page/export-page').then((m) => m.ExportPage),
-  },
+
   { path: '**', redirectTo: 'dashboard' },
 ];
