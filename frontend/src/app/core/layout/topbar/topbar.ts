@@ -1,24 +1,38 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
+import { AuthService } from '../../../features/auth/auth.service';
 
 @Component({
-  imports: [MatIconModule, MatToolbarModule, MatChipsModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    MatIconModule,
+    MatButtonModule,
+    MatToolbarModule,
+    MatChipsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatMenuModule,
+    MatDividerModule,
+  ],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html',
 })
 export class Topbar {
-  protected readonly coverage = 78;
-  protected readonly user = { name: 'Marko Horvat', role: 'CISO' };
+  protected readonly auth = inject(AuthService);
 
-  protected get initials(): string {
-    return this.user.name
+  protected readonly coverage = 78;
+
+  protected readonly initials = computed(() =>
+    (this.auth.user()?.name ?? '')
       .split(' ')
       .map((part) => part[0])
-      .join('');
-  }
+      .join(''),
+  );
 }

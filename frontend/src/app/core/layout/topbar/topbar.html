@@ -13,11 +13,23 @@
     <input matInput type="search" placeholder="Pretraži kontrole, dokaze..." />
   </mat-form-field>
 
-  <div class="user">
-    <div class="avatar">{{ initials }}</div>
-    <div>
-      <div class="user-name">{{ user.name }}</div>
-      <div class="user-role">{{ user.role }}</div>
-    </div>
-  </div>
+  @if (auth.user(); as user) {
+    <button class="user" [matMenuTriggerFor]="userMenu" aria-label="Korisnički izbornik">
+      <div class="avatar">{{ initials() }}</div>
+      <div>
+        <div class="user-name">{{ user.name }}</div>
+        <div class="user-role">{{ user.role }}</div>
+      </div>
+      <mat-icon>expand_more</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="menu-email">{{ user.email }}</div>
+      <mat-divider />
+      <button mat-menu-item (click)="auth.logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Odjava</span>
+      </button>
+    </mat-menu>
+  }
 </mat-toolbar>

@@ -2,8 +2,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { User } from './user';
 import { API_URL } from '../../core/api';
+import { User } from './user';
 
 const STORAGE_KEY = 'iso-portal-user';
 
