@@ -1,7 +1,14 @@
+// Upisuje katalog (klauzule, kontrole i rokove), uloge i demo korisnike u bazu.
+// Pokreće se s: npm run seed
+// Može se pokrenuti više puta: postojeći zapisi se ažuriraju, ništa se ne duplicira.
+
 import db from "./database.js";
 import { clauses } from "./seed-data/clauses.js";
 import { controls } from "./seed-data/controls.js";
 import { cadences, cadenceByRequirement } from "./seed-data/cadences.js";
+import { roles } from "./seed-data/roles.js";
+import { users } from "./seed-data/users.js";
+import { hashPassword } from "../utils/password.js";
 
 const DEFAULT_CADENCE = 1;
 
@@ -21,6 +28,19 @@ const insertRequirement = db.prepare(`
     parent_id = excluded.parent_id,
     cadence_policy_id = excluded.cadence_policy_id,
     sort_order = excluded.sort_order
+`);
+
+const insertRole = db.prepare(`
+  INSERT INTO roles (id, name) VALUES (?, ?)
+  ON CONFLICT(id) DO UPDATE SET name = excluded.name
+`);
+
+const insertUser = db.prepare(`
+  INSERT INTO users (name, email, password_hash, role_id) VALUES (?, ?, ?, ?)
+  ON CONFLICT(email) DO UPDATE SET
+    name = excluded.name,
+    password_hash = excluded.password_hash,
+    role_id = excluded.role_id
 `);
 
 const cadenceFor = (id) => cadenceByRequirement[id] ?? DEFAULT_CADENCE;
@@ -59,9 +79,18 @@ try {
     );
   }
 
+  for (const r of roles) {
+    insertRole.run(r.id, r.name);
+  }
+
+  for (const u of users) {
+    insertUser.run(u.name, u.email, hashPassword(u.password), u.roleId);
+  }
+
   db.exec("COMMIT");
   console.log(
-    `Upisano: ${clauses.length} klauzula, ${controls.length} kontrola, ${cadences.length} rokova.`,
+    `Upisano: ${clauses.length} klauzula, ${controls.length} kontrola, ${cadences.length} rokova, ` +
+      `${roles.length} uloge, ${users.length} korisnika.`,
   );
 } catch (error) {
   db.exec("ROLLBACK");

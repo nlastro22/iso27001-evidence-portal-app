@@ -1,9 +1,14 @@
+CREATE TABLE IF NOT EXISTS roles (
+  id    INTEGER PRIMARY KEY,
+  name  TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE IF NOT EXISTS users (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   name          TEXT NOT NULL,
   email         TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role          TEXT NOT NULL DEFAULT 'user',
+  role_id       INTEGER NOT NULL REFERENCES roles(id),
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
