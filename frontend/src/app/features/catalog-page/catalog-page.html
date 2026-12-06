@@ -1,1 +1,53 @@
-<p>catalog-page works!</p>
+<h1 class="page-title">Katalog zahtjeva</h1>
+<p class="page-subtitle">Klauzule 4–10 i Annex A kontrole norme ISO/IEC 27001:2022</p>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <div class="error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+} @else {
+  <div class="table-card">
+    <table mat-table [dataSource]="requirements()">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>Oznaka</th>
+        <td mat-cell *matCellDef="let r" class="id-cell">{{ r.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef>Naziv</th>
+        <td mat-cell *matCellDef="let r">
+          <div class="title">{{ r.title }}</div>
+          @if (r.summary) {
+            <div class="summary">{{ r.summary }}</div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="theme">
+        <th mat-header-cell *matHeaderCellDef>Tema</th>
+        <td mat-cell *matCellDef="let r">{{ themeLabel(r) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="cadence">
+        <th mat-header-cell *matHeaderCellDef>Rok valjanosti</th>
+        <td mat-cell *matCellDef="let r" class="cadence-cell">
+          @if (r.cadenceDays) {
+            {{ r.cadenceDays }} dana
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+      <tr
+        mat-row
+        *matRowDef="let r; columns: columns"
+        [class.group-row]="r.type === 'clause' && !r.parentId"
+      ></tr>
+    </table>
+  </div>
+
+  <p class="count">Ukupno: {{ requirements().length }}</p>
+}
