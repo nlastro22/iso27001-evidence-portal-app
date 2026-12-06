@@ -25,13 +25,12 @@
   margin-bottom: 16px;
 }
 
+// Kartica: ikona, pa oznaka i naziv, a broj zahtjeva desno
 .category {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   align-items: center;
-  column-gap: 12px;
-  row-gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 10px 14px;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 16px;
   background: var(--mat-sys-surface-container-lowest);
@@ -45,41 +44,36 @@
     border-color 150ms;
 
   &:hover {
-    border-color: var(--cat);
+    border-color: var(--theme-color);
   }
 
   &.selected {
-    background: var(--cat-container);
-    border-color: var(--cat);
+    background: var(--theme-bg);
+    border-color: var(--theme-color);
   }
 }
 
 .category-icon {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: var(--theme-bg);
   color: var(--theme-color);
 }
 
-.category-count {
-  justify-self: end;
-  font: var(--mat-sys-headline-small);
-  color: var(--cat);
-}
-
 .category-text {
-  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 
 .category-code {
-  font: var(--mat-sys-label-medium);
-  color: var(--cat);
+  font: var(--mat-sys-label-small);
+  color: var(--theme-color);
 }
 
 .category-label {
@@ -87,6 +81,11 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.category-count {
+  font: var(--mat-sys-title-large);
+  color: var(--theme-color);
 }
 
 .table-card {
@@ -106,9 +105,12 @@
   overflow: auto;
 }
 
-table,
-mat-paginator {
+table {
   background: transparent;
+}
+
+th.mat-mdc-header-cell {
+  background: white;
 }
 
 mat-paginator {

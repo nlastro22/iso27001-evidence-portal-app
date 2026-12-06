@@ -1,6 +1,5 @@
-import { Component, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { MatTableModule } from '@angular/material/table';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,7 +12,6 @@ import { CATEGORIES, Category, Requirement, categoryOf } from './requirement';
 @Component({
   imports: [
     MatTableModule,
-    MatPaginatorModule,
     MatProgressBarModule,
     MatIconModule,
     MatFormFieldModule,
@@ -55,25 +53,10 @@ export class CatalogPage implements OnInit {
     return counts;
   });
 
-  protected readonly dataSource = new MatTableDataSource<Requirement>([]);
+  protected readonly rows = computed(() =>
+    this.matching().filter((r) => categoryOf(r) === this.category()),
+  );
   protected readonly columns = ['id', 'title', 'cadence'];
-
-  private readonly paginator = viewChild(MatPaginator);
-
-  constructor() {
-    effect(() => {
-      const paginator = this.paginator();
-      if (paginator) {
-        this.dataSource.paginator = paginator;
-      }
-    });
-
-    effect(() => {
-      const category = this.category();
-      this.dataSource.data = this.matching().filter((r) => categoryOf(r) === category);
-      this.paginator()?.firstPage();
-    });
-  }
 
   ngOnInit(): void {
     this.catalogService.getRequirements().subscribe({
