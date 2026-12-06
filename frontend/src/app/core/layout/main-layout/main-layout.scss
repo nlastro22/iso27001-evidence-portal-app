@@ -9,7 +9,7 @@
 
   @include mat.sidenav-overrides(
     (
-      container-background-color: var(--mat-sys-on-primary-fixed),
+      container-background-color: rgb(33, 33, 65),
       container-shape: 0,
     )
   );
