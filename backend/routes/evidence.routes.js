@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, unlinkSync } from "node:fs";
-import { extname } from "node:path";
+import { extname, resolve } from "node:path";
 import db from "../db/database.js";
 
 const router = Router();
@@ -117,7 +117,6 @@ function toEvidenceResponse(row) {
 }
 
 
-
 const insertEvidence = db.prepare(`
   INSERT INTO evidence (
     type, title, description, file_path, file_name, mime_type, sha256,
@@ -132,8 +131,65 @@ const insertEvidenceRequirement = db.prepare(`
 
 
 router.get("/", (req, res) => {
-  res.json({ message: "evidence radi" });
+  const { type, requirementId, search } = req.query;
+  const conditions = [];
+  const params = [];
+  if (type) {
+    conditions.push("e.type = ?");
+    params.push(type);
+  }
+  if (requirementId) {
+    conditions.push(
+      "e.id IN (SELECT evidence_id FROM evidence_requirements WHERE requirement_id = ?)",
+    );
+    params.push(requirementId);
+  }
+  if (search) {
+    conditions.push("(e.title LIKE ? OR e.description LIKE ? OR e.file_name LIKE ?)");
+    const term = `%${search}%`;
+    params.push(term, term, term);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+  const rows = db
+    .prepare(
+      `SELECT e.*,
+              u.name AS created_by_name,
+              GROUP_CONCAT(er.requirement_id) AS requirement_ids
+       FROM evidence e
+       LEFT JOIN users u ON u.id = e.created_by
+       LEFT JOIN evidence_requirements er ON er.evidence_id = e.id
+       ${where}
+       GROUP BY e.id
+       ORDER BY e.created_at DESC, e.id DESC`,
+    )
+    .all(...params);
+
+  res.json(rows.map(toEvidenceResponse));
 });
+
+
+
+
+router.get("/:id/file", (req, res) => {
+  const evidence = db
+    .prepare("SELECT file_path, file_name FROM evidence WHERE id = ?")
+    .get(req.params.id);
+
+  if (!evidence) {
+    return res.status(404).json({ message: "Dokaz ne postoji." });
+  }
+  if (!evidence.file_path) {
+    return res.status(400).json({ message: "Ovaj dokaz nema datoteku." });
+  }
+  const fullPath = resolve("uploads", evidence.file_path);
+  res.download(fullPath, evidence.file_name, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).json({ message: "Datoteka nije pronađena na disku." });
+    }
+  });
+});
+
+
 
 router.post("/", upload.single("file"), (req, res) => {
   const body = req.body;
