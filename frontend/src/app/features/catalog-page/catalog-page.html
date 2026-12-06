@@ -33,7 +33,7 @@
       <button
         type="button"
         matRipple
-        class="category cat-{{ c.key }}"
+        class="category theme-{{ c.key }}"
         [class.selected]="category() === c.key"
         [attr.aria-pressed]="category() === c.key"
         (click)="category.set(c.key)"
@@ -50,7 +50,7 @@
     }
   </div>
 
-  <div class="table-card cat-{{ category() }}">
+  <div class="table-card theme-{{ category() }}">
     <div class="table-scroll">
       <table mat-table [dataSource]="dataSource">
         <ng-container matColumnDef="id">
