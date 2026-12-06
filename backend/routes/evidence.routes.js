@@ -50,20 +50,20 @@ function isValidUrl(value) {
   }
 }
 
-function validateEvidence(body, file) {
+function validateEvidence(body, file, hasExistingFile = false) {
   if (!EVIDENCE_TYPES.includes(body.type)) return "Nepoznat tip dokaza.";
   if (!body.title?.trim()) return "Naslov je obavezan.";
   if (file && !FILE_TYPES.includes(body.type)) return "Ovaj tip dokaza ne prima datoteku.";
 
   switch (body.type) {
     case "document":
-      if (!file) return "Za dokument je potrebna datoteka.";
-      if (!DOCUMENT_MIME_TYPES.includes(file.mimetype))
+      if (!file && !hasExistingFile) return "Za dokument je potrebna datoteka.";
+      if (file && !DOCUMENT_MIME_TYPES.includes(file.mimetype))
         return "Dokument mora biti PDF, Word, Excel ili TXT.";
       break;
     case "screenshot":
-      if (!file) return "Za screenshot je potrebna slika.";
-      if (!file.mimetype.startsWith("image/")) return "Screenshot mora biti slika.";
+      if (!file && !hasExistingFile) return "Za screenshot je potrebna slika.";
+      if (file && !file.mimetype.startsWith("image/")) return "Screenshot mora biti slika.";
       break;
     case "config":
       if (!body.configText?.trim()) return "Upišite tekst konfiguracije.";
@@ -94,6 +94,12 @@ function removeUploadedFile(file) {
   if (file) unlinkSync(file.path);
 }
 
+function deleteStoredFile(fileName) {
+  try {
+    unlinkSync(resolve("uploads", fileName));
+  } catch {
+  }
+}
 
 function toEvidenceResponse(row) {
   return {
@@ -129,6 +135,16 @@ const insertEvidenceRequirement = db.prepare(`
   INSERT INTO evidence_requirements (evidence_id, requirement_id) VALUES (?, ?)
 `);
 
+const updateEvidence = db.prepare(`
+  UPDATE evidence SET
+    title = ?, description = ?, file_path = ?, file_name = ?, mime_type = ?, sha256 = ?,
+    url = ?, config_text = ?, owner = ?, last_reviewed_at = ?, next_review_at = ?
+  WHERE id = ?
+`);
+
+const deleteEvidenceRequirements = db.prepare(`
+  DELETE FROM evidence_requirements WHERE evidence_id = ?
+`);
 
 router.get("/", (req, res) => {
   const { type, requirementId, search } = req.query;
@@ -190,7 +206,6 @@ router.get("/:id/file", (req, res) => {
 });
 
 
-
 router.post("/", upload.single("file"), (req, res) => {
   const body = req.body;
   const file = req.file;
@@ -238,5 +253,99 @@ router.post("/", upload.single("file"), (req, res) => {
     res.status(400).json({ message: `Dokaz nije spremljen: ${err.message}` });
   }
 });
+
+
+router.put("/:id", upload.single("file"), (req, res) => {
+  const file = req.file;
+  const existing = db.prepare("SELECT * FROM evidence WHERE id = ?").get(req.params.id);
+
+  if (!existing) {
+    removeUploadedFile(file);
+    return res.status(404).json({ message: "Dokaz ne postoji." });
+  }
+
+  const body = { ...req.body, type: existing.type };
+
+  const error = validateEvidence(body, file, Boolean(existing.file_path));
+  if (error) {
+    removeUploadedFile(file);
+    return res.status(400).json({ message: error });
+  }
+
+  const requirementIds = parseRequirementIds(body.requirementIds);
+
+  const filePath = file ? file.filename : existing.file_path;
+  const fileName = file ? file.originalname : existing.file_name;
+  const mimeType = file ? file.mimetype : existing.mime_type;
+  const sha256 = file ? sha256OfFile(file.path) : existing.sha256;
+
+  db.exec("BEGIN");
+  try {
+    updateEvidence.run(
+      body.title.trim(),
+      body.description?.trim() || null,
+      filePath,
+      fileName,
+      mimeType,
+      sha256,
+      body.type === "link" ? body.url.trim() : null,
+      body.type === "config" ? body.configText : null,
+      body.owner?.trim() || null,
+      body.lastReviewedAt || null,
+      body.nextReviewAt || null,
+      existing.id,
+    );
+
+    deleteEvidenceRequirements.run(existing.id);
+    for (const requirementId of requirementIds) {
+      insertEvidenceRequirement.run(existing.id, requirementId);
+    }
+
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    removeUploadedFile(file);
+    return res.status(400).json({ message: `Dokaz nije spremljen: ${err.message}` });
+  }
+
+  if (file && existing.file_path) {
+    deleteStoredFile(existing.file_path);
+  }
+
+  res.json({ id: existing.id, sha256 });
+});
+
+
+router.delete("/:id", (req, res) => {
+  const existing = db
+    .prepare("SELECT id, file_path FROM evidence WHERE id = ?")
+    .get(req.params.id);
+
+  if (!existing) {
+    return res.status(404).json({ message: "Dokaz ne postoji." });
+  }
+
+  db.prepare("DELETE FROM evidence WHERE id = ?").run(existing.id);
+
+  if (existing.file_path) {
+    deleteStoredFile(existing.file_path);
+  }
+
+  res.status(204).end();
+});
+
+
+router.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    let message = `Greška pri uploadu: ${err.message}`;
+    if (err.code === "LIMIT_FILE_SIZE") message = "Datoteka je prevelika (najviše 20 MB).";
+    if (err.code === "LIMIT_UNEXPECTED_FILE") message = "Datoteka mora biti poslana u polju 'file'.";
+    return res.status(400).json({ message });
+  }
+
+  console.error(err);
+  res.status(500).json({ message: "Greška na serveru." });
+});
+
 
 export default router;
