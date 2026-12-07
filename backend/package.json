@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --watch server.js",
-    "seed": "node --env-file-if-exists=.env db/seed.js"
+    "seed": "node --env-file-if-exists=.env db/seed.js",
+    "seed:demo": "node db/seed-demo.js"
   },
   "keywords": [],
   "author": "",

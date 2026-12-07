@@ -1,1 +1,199 @@
-<p>export-page works!</p>
+<div class="page-header">
+  <div>
+    <h1>Export za reviziju</h1>
+    <p class="subtitle">
+      Odaberite kontrole i klauzule za koje želite pripremiti paket dokaza. Paket je ZIP s
+      datotekama dokaza, <code>manifest.json</code> s SHA-256 hashovima i
+      <code>index.html</code> pregledom za auditora.
+    </p>
+  </div>
+</div>
+
+<div class="layout">
+  <mat-card appearance="outlined" class="selection">
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Pretraži po oznaci ili nazivu</mat-label>
+        <input
+          matInput
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="group">
+        <mat-label>Skupina</mat-label>
+        <mat-select [value]="group()" (selectionChange)="group.set($event.value)">
+          <mat-option value="all">Sve</mat-option>
+          @for (g of groups; track g) {
+            <mat-option [value]="g">{{ groupLabels[g] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-slide-toggle
+        [checked]="onlyWithEvidence()"
+        (change)="onlyWithEvidence.set($event.checked)"
+      >
+        Samo s dokazima
+      </mat-slide-toggle>
+    </div>
+
+    <mat-divider />
+
+    @if (loading()) {
+      <div class="state">
+        <mat-progress-spinner mode="indeterminate" diameter="36" />
+      </div>
+    } @else if (loadError()) {
+      <div class="state">
+        <div class="message error" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ loadError() }}</span>
+        </div>
+        <button mat-stroked-button (click)="load()">
+          <mat-icon>refresh</mat-icon>
+          Pokušaj ponovno
+        </button>
+      </div>
+    } @else {
+      <div class="list-header">
+        <mat-checkbox
+          [checked]="allVisibleSelected()"
+          [indeterminate]="someVisibleSelected()"
+          [disabled]="visible().length === 0"
+          (change)="toggleAllVisible()"
+        >
+          Odaberi sve prikazane ({{ visible().length }})
+        </mat-checkbox>
+        <span class="spacer"></span>
+        <button mat-button (click)="selectAllWithEvidence()">Sve s dokazima</button>
+        <button mat-button (click)="clearSelection()" [disabled]="summary().count === 0">
+          Poništi odabir
+        </button>
+      </div>
+
+      <div class="list" role="list">
+        @for (r of visible(); track r.id) {
+          <div
+            class="row"
+            role="listitem"
+            [class.selected]="selected().has(r.id)"
+            (click)="toggle(r.id)"
+          >
+            <mat-checkbox
+              [checked]="selected().has(r.id)"
+              [aria-label]="'Odaberi ' + r.id"
+              (click)="$event.stopPropagation()"
+              (change)="toggle(r.id)"
+            />
+            <span class="req-id">{{ r.id }}</span>
+            <span class="req-title">
+              {{ r.title }}
+              <span class="req-group">{{ groupOf(r) }}</span>
+            </span>
+            <span class="req-status">
+              @if (r.evidenceCount === 0) {
+                <span class="badge none">Nema dokaza</span>
+              } @else {
+                <span class="badge count">
+                  {{ r.evidenceCount }} {{ r.evidenceCount === 1 ? 'dokaz' : 'dokaza' }}
+                </span>
+                @if (r.expiredCount > 0) {
+                  <span class="badge expired" matTooltip="Barem jedan dokaz je istekao">
+                    Istekao
+                  </span>
+                } @else if (r.expiringCount > 0) {
+                  <span class="badge expiring" matTooltip="Dokaz ističe u sljedećih 30 dana">
+                    Uskoro ističe
+                  </span>
+                }
+              }
+            </span>
+          </div>
+        } @empty {
+          <div class="state muted">
+            @if (onlyWithEvidence() && controlsWithEvidence() === 0) {
+              Još nema dokaza. Dodajte dokaze u Arhivi dokaza ili pokrenite
+              <code>npm run seed:demo</code> u backendu.
+            } @else {
+              Nijedan zahtjev ne odgovara filtrima.
+            }
+          </div>
+        }
+      </div>
+    }
+  </mat-card>
+
+  <mat-card appearance="outlined" class="summary">
+    <h2>Paket za reviziju</h2>
+
+    <div class="stats">
+      <div class="stat">
+        <b>{{ summary().controls }}</b>
+        <span>kontrola</span>
+      </div>
+      <div class="stat">
+        <b>{{ summary().clauses }}</b>
+        <span>klauzula</span>
+      </div>
+      <div class="stat">
+        <b>{{ summary().evidenceLinks }}</b>
+        <span>poveznica na dokaze</span>
+      </div>
+    </div>
+
+    @if (summary().withoutEvidence > 0) {
+      <div class="message warning">
+        <mat-icon>warning</mat-icon>
+        <span>
+          {{ summary().withoutEvidence }} odabranih zahtjeva nema dokaz. U paketu će biti označeni
+          kao „Nema dokaza”.
+        </span>
+      </div>
+    }
+    @if (summary().withExpired > 0) {
+      <div class="message warning">
+        <mat-icon>schedule</mat-icon>
+        <span>{{ summary().withExpired }} odabranih zahtjeva ima istekli dokaz.</span>
+      </div>
+    }
+
+    <mat-divider />
+
+    <ul class="contents">
+      <li><mat-icon>folder_zip</mat-icon> <span><b>dokazi/</b> – datoteke i konfiguracije</span></li>
+      <li><mat-icon>tag</mat-icon> <span><b>manifest.json</b> – metapodaci i SHA-256 hashovi</span></li>
+      <li><mat-icon>web</mat-icon> <span><b>index.html</b> – pregled za auditora</span></li>
+      <li><mat-icon>fact_check</mat-icon> <span><b>SHA256SUMS.txt</b> – brza provjera cjelovitosti</span></li>
+    </ul>
+
+    @if (exportError()) {
+      <div class="message error" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ exportError() }}</span>
+      </div>
+    }
+    @if (lastExport()) {
+      <div class="message success" role="status">
+        <mat-icon>check_circle</mat-icon>
+        <span>Preuzeto: {{ lastExport() }}</span>
+      </div>
+    }
+
+    <button
+      mat-flat-button
+      class="export-button"
+      [disabled]="summary().count === 0 || exporting()"
+      (click)="exportZip()"
+    >
+      @if (exporting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" />
+      } @else {
+        <mat-icon>download</mat-icon>
+      }
+      {{ exporting() ? 'Generiram paket…' : 'Generiraj ZIP' }}
+    </button>
+  </mat-card>
+</div>
