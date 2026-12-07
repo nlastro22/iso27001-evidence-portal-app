@@ -5,12 +5,14 @@
 import db from "./database.js";
 import { clauses } from "./seed-data/clauses.js";
 import { controls } from "./seed-data/controls.js";
-import { cadences, cadenceByRequirement } from "./seed-data/cadences.js";
+import {
+  cadences,
+  cadenceByRequirement,
+  DEFAULT_CADENCE,
+} from "./seed-data/cadences.js";
 import { roles } from "./seed-data/roles.js";
 import { users } from "./seed-data/users.js";
 import { hashPassword } from "../utils/password.js";
-
-const DEFAULT_CADENCE = 1;
 
 const insertCadence = db.prepare(`
   INSERT INTO cadence_policies (id, name, days) VALUES (?, ?, ?)
@@ -54,6 +56,7 @@ try {
   let order = 0;
 
   for (const [id, title, summary, parentId] of clauses) {
+    const cadence = parentId ? cadenceFor(id) : null;
     insertRequirement.run(
       id,
       "clause",
@@ -61,7 +64,7 @@ try {
       title,
       summary,
       parentId,
-      cadenceFor(id),
+      cadence,
       order++,
     );
   }

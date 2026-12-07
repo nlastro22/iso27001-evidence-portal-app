@@ -55,3 +55,28 @@ body {
   font: var(--mat-sys-body-large);
   color: var(--mat-sys-on-surface-variant);
 }
+
+.theme-clause {
+  --theme-color: var(--mat-sys-primary);
+  --theme-bg: var(--mat-sys-primary-container);
+}
+
+.theme-organizational {
+  --theme-color: #3b6fb6;
+  --theme-bg: #e3ecfb;
+}
+
+.theme-people {
+  --theme-color: #a3477e;
+  --theme-bg: #fae3ef;
+}
+
+.theme-physical {
+  --theme-color: #2f7d6f;
+  --theme-bg: #dcf1ec;
+}
+
+.theme-technological {
+  --theme-color: #b5562a;
+  --theme-bg: #fbe6db;
+}

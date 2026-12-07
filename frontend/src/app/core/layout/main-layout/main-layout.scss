@@ -9,11 +9,20 @@
 
   @include mat.sidenav-overrides(
     (
-      container-background-color: var(--mat-sys-surface-container),
+      container-background-color: rgb(33, 33, 65),
+      container-shape: 0,
     )
   );
 }
 
+mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+}
+
 .content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 24px 32px;
 }
