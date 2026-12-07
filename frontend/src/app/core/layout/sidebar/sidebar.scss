@@ -1,3 +1,10 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  color: var(--mat-sys-primary-fixed);
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -7,7 +14,7 @@
 }
 
 .brand-icon {
-  color: var(--mat-sys-primary);
+  color: var(--mat-sys-primary-fixed-dim);
   font-size: 32px;
   width: 32px;
   height: 32px;
@@ -15,13 +22,36 @@
 
 .brand-title {
   font: var(--mat-sys-title-medium);
+  color: #fff;
 }
 
 .brand-subtitle {
   font: var(--mat-sys-body-small);
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--mat-sys-primary-fixed-dim);
+}
+
+mat-divider {
+  border-top-color: rgb(255 255 255 / 12%);
 }
 
 .nav {
   padding: 12px;
+
+  @include mat.list-overrides(
+    (
+      list-item-label-text-color: var(--mat-sys-primary-fixed),
+      list-item-hover-label-text-color: #fff,
+      list-item-focus-label-text-color: #fff,
+      list-item-leading-icon-color: var(--mat-sys-primary-fixed-dim),
+      list-item-hover-leading-icon-color: #fff,
+      list-item-hover-state-layer-color: #fff,
+      list-item-focus-state-layer-color: #fff,
+      active-indicator-color: var(--mat-sys-primary),
+    )
+  );
+}
+
+.nav .mdc-list-item--activated {
+  --mat-list-list-item-label-text-color: #fff;
+  --mat-list-list-item-leading-icon-color: #fff;
 }

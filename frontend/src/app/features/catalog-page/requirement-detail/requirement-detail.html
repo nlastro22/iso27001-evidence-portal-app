@@ -1,0 +1,42 @@
+<a mat-button routerLink="/katalog" class="back">
+  <mat-icon>arrow_back</mat-icon>
+  Katalog zahtjeva
+</a>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+} @else if (error()) {
+  <div class="error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+} @else if (requirement(); as r) {
+  @let c = category()!;
+
+  <!-- Zaglavlje: kategorija, oznaka i naziv, opis i rok -->
+  <header class="header theme-{{ c.key }}">
+    <div class="category">
+      <mat-icon>{{ c.icon }}</mat-icon>
+      {{ c.label }}
+      @if (r.parentId) {
+        · klauzula {{ r.parentId }}
+      }
+    </div>
+
+    <h1 class="title">
+      <span class="id-badge">{{ r.id }}</span>
+      {{ r.title }}
+    </h1>
+
+    @if (r.summary) {
+      <p class="summary">{{ r.summary }}</p>
+    }
+
+    @if (r.cadenceName) {
+      <div class="cadence">
+        <mat-icon>event_repeat</mat-icon>
+        Novi dokaz: {{ r.cadenceName.toLowerCase() }} (vrijedi {{ r.cadenceDays }} dana)
+      </div>
+    }
+  </header>
+}
