@@ -8,6 +8,16 @@ export const EVIDENCE_TYPE_LABELS: Record<EvidenceType, string> = {
   attestation: 'Atestacija',
 };
 
+
+export const EVIDENCE_TYPE_ICONS: Record<EvidenceType, string> = {
+  document: 'description',
+  screenshot: 'image',
+  config: 'code',
+  link: 'link',
+  attestation: 'verified',
+};
+
+
 export interface Evidence {
   id: number;
   type: EvidenceType;
