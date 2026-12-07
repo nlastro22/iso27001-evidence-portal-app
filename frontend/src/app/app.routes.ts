@@ -28,6 +28,14 @@ export const routes: Routes = [
           import('./features/catalog-page/catalog-page').then((m) => m.CatalogPage),
       },
       {
+        path: 'katalog/:id',
+        title: 'Detalji zahtjeva',
+        loadComponent: () =>
+          import('./features/catalog-page/requirement-detail/requirement-detail').then(
+            (m) => m.RequirementDetail,
+          ),
+      },
+      {
         path: 'dokazi',
         title: 'Arhiva dokaza',
         loadComponent: () =>

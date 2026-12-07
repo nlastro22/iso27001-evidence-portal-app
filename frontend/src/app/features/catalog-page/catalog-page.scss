@@ -191,3 +191,13 @@ td.mat-mdc-cell {
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
 }
+
+.clickable {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--mat-sys-surface-container);
+    outline: none;
+  }
+}

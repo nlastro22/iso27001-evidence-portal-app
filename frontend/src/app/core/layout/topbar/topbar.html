@@ -8,11 +8,6 @@
 
   <span class="spacer"></span>
 
-  <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
-    <mat-icon matPrefix>search</mat-icon>
-    <input matInput type="search" placeholder="Pretraži kontrole, dokaze..." />
-  </mat-form-field>
-
   @if (auth.user(); as user) {
     <button class="user" [matMenuTriggerFor]="userMenu" aria-label="Korisnički izbornik">
       <div class="avatar">{{ initials() }}</div>
@@ -20,7 +15,6 @@
         <div class="user-name">{{ user.name }}</div>
         <div class="user-role">{{ user.role }}</div>
       </div>
-      <mat-icon>expand_more</mat-icon>
     </button>
 
     <mat-menu #userMenu="matMenu" xPosition="before">

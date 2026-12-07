@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRippleModule } from '@angular/material/core';
 import { CatalogService } from './catalog.service';
-import { CATEGORIES, Category, Requirement, categoryOf } from './requirement';
+import { CATEGORIES, Requirement, categoryOf } from './requirement';
 
 @Component({
   imports: [
@@ -25,6 +26,7 @@ import { CATEGORIES, Category, Requirement, categoryOf } from './requirement';
 })
 export class CatalogPage implements OnInit {
   private readonly catalogService = inject(CatalogService);
+  private readonly router = inject(Router);
 
   protected readonly categories = CATEGORIES;
   protected readonly loading = signal(true);
@@ -32,8 +34,8 @@ export class CatalogPage implements OnInit {
 
   private readonly requirements = signal<Requirement[]>([]);
 
-  protected readonly category = signal<Category>('clause');
-  protected readonly search = signal('');
+  protected readonly category = this.catalogService.selectedCategory;
+  protected readonly search = this.catalogService.searchTerm;
 
   private readonly matching = computed(() => {
     const term = this.search().trim().toLowerCase();
@@ -73,6 +75,12 @@ export class CatalogPage implements OnInit {
 
   protected onSearch(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  protected open(r: Requirement): void {
+    if (!this.isGroup(r)) {
+      this.router.navigate(['/katalog', r.id]);
+    }
   }
 
   protected isGroup(r: Requirement): boolean {

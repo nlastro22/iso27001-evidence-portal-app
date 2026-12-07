@@ -1,8 +1,8 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../../core/api';
-import { Requirement, RequirementType, Theme } from './requirement';
+import { Category, Requirement, RequirementType, Theme } from './requirement';
 
 export interface CatalogFilters {
   type?: RequirementType;
@@ -13,6 +13,9 @@ export interface CatalogFilters {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
+
+  readonly selectedCategory = signal<Category>('clause');
+  readonly searchTerm = signal('');
 
   getRequirements(filters: CatalogFilters = {}): Observable<Requirement[]> {
     let params = new HttpParams();

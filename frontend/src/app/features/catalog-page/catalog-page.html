@@ -83,7 +83,15 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
-        <tr mat-row *matRowDef="let r; columns: columns" [class.group-row]="isGroup(r)"></tr>
+        <tr
+          mat-row
+          *matRowDef="let r; columns: columns"
+          [class.group-row]="isGroup(r)"
+          [class.clickable]="!isGroup(r)"
+          [attr.tabindex]="isGroup(r) ? null : 0"
+          (click)="open(r)"
+          (keydown.enter)="open(r)"
+        ></tr>
 
         <tr class="no-data" *matNoDataRow>
           <td [attr.colspan]="columns.length">
