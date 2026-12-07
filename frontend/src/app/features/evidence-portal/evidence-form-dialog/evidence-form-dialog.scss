@@ -1,0 +1,53 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+
+  mat-form-field {
+    flex: 1;
+  }
+}
+
+.mono {
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.field-error {
+  margin-bottom: 8px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+.hint {
+  margin-bottom: 8px;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CatalogService } from '../catalog.service';
 import { CATEGORIES, Requirement, categoryOf } from '../requirement';
-import { RequirementEvidence } from '../../evidence-portal/requirement_evidence/requirement_evidence';
+import { RequirementEvidence } from '../../evidence-portal/requirement-evidence/requirement-evidence';
 @Component({
   imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, RequirementEvidence],
   selector: 'app-requirement-detail',
