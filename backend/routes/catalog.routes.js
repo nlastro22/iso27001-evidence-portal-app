@@ -56,6 +56,13 @@ router.get("/:id", (req, res) => {
       .json({ message: `Zahtjev ${req.params.id} ne postoji.` });
   }
 
+  requirement.suggestions = db
+    .prepare(
+      "SELECT text FROM suggestions WHERE requirement_id = ? ORDER BY id",
+    )
+    .all(req.params.id)
+    .map((row) => row.text);
+
   res.json(requirement);
 });
 

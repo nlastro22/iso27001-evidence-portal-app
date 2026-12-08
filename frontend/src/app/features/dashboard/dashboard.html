@@ -1,5 +1,5 @@
 <h1 class="page-title">Dashboard</h1>
-<p class="page-subtitle">Status dokaza po kontrolama i klauzulama te rokovi svježine.</p>
+<p class="page-subtitle">Kratki pregled stanja dokaza. Sve pojedinosti su u katalogu zahtjeva.</p>
 
 @if (dashboard.error(); as message) {
   <div class="error" role="alert">
@@ -8,6 +8,7 @@
     <button mat-button (click)="dashboard.load()">Pokušaj ponovno</button>
   </div>
 } @else if (summary(); as s) {
+  <!-- Pokrivenost i broj zahtjeva po statusu; klik vodi u katalog s tim filtrom -->
   <section class="kpis" aria-label="Sažetak">
     <div class="kpi coverage">
       <div class="kpi-label">Pokrivenost</div>
@@ -16,111 +17,85 @@
     </div>
 
     @for (st of statuses; track st) {
-      <button
-        type="button"
-        class="kpi status-{{ st }}"
-        [class.active]="statusFilter() === st"
-        (click)="statusFilter.set(statusFilter() === st ? 'all' : st)"
-      >
+      <a class="kpi status-{{ st }}" routerLink="/katalog" [queryParams]="{ status: st }">
         <div class="kpi-label">
           <mat-icon>{{ statusIcons[st] }}</mat-icon>
           {{ statusLabels[st] }}
         </div>
         <div class="kpi-value">{{ s[st] }}</div>
-      </button>
+        <div class="kpi-note">Prikaži u katalogu</div>
+      </a>
     }
   </section>
 
   <div
     class="stack"
     role="img"
-    [attr.aria-label]="s.green + ' valjano, ' + s.amber + ' uskoro ističe, ' + s.red + ' nedostaje ili isteklo'"
+    [attr.aria-label]="
+      s.green + ' valjano, ' + s.amber + ' uskoro ističe, ' + s.red + ' nedostaje ili isteklo'
+    "
   >
     <span class="seg status-green" [style.width.%]="percent(s.green)"></span>
     <span class="seg status-amber" [style.width.%]="percent(s.amber)"></span>
     <span class="seg status-red" [style.width.%]="percent(s.red)"></span>
   </div>
 
-  <section class="filters">
-    <mat-form-field appearance="outline" class="search">
-      <mat-label>Pretraga</mat-label>
-      <input matInput [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Oznaka ili naziv" />
-      <mat-icon matSuffix>search</mat-icon>
-    </mat-form-field>
+  <div class="panels">
+    <!-- Pokrivenost po kategorijama (Klauzule, A.5 – A.8) -->
+    <section class="panel">
+      <h2 class="panel-title">
+        <mat-icon>donut_large</mat-icon>
+        Pokrivenost po kategorijama
+      </h2>
 
-    <mat-form-field appearance="outline" class="category">
-      <mat-label>Kategorija</mat-label>
-      <mat-select [value]="categoryFilter()" (selectionChange)="categoryFilter.set($event.value)">
-        <mat-option value="">Sve</mat-option>
-        @for (c of categories; track c.key) {
-          <mat-option [value]="c.key">{{ c.label }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <mat-chip-listbox
-      aria-label="Filter po statusu"
-      [value]="statusFilter()"
-      (change)="statusFilter.set($event.value ?? 'all')"
-    >
-      <mat-chip-option value="all">Sve</mat-chip-option>
-      @for (st of statuses; track st) {
-        <mat-chip-option [value]="st">{{ statusLabels[st] }}</mat-chip-option>
+      @for (c of byCategory(); track c.key) {
+        <a
+          class="category theme-{{ c.key }}"
+          routerLink="/katalog"
+          [queryParams]="{ kategorija: c.key }"
+        >
+          <span class="category-icon"
+            ><mat-icon>{{ c.icon }}</mat-icon></span
+          >
+          <span class="category-text">
+            <span class="category-label">{{ c.code }} · {{ c.label }}</span>
+            <span class="bar">
+              <span class="seg status-green" [style.width.%]="c.green"></span>
+              <span class="seg status-amber" [style.width.%]="c.amber"></span>
+            </span>
+          </span>
+          <span class="category-numbers">
+            <span class="category-percent">{{ c.percent }}%</span>
+            <span class="category-count">{{ c.covered }} / {{ c.total }}</span>
+          </span>
+        </a>
       }
-    </mat-chip-listbox>
+    </section>
 
-    <button mat-button (click)="clearFilters()">Očisti filtre</button>
-  </section>
+    <!-- Najhitnije: što treba riješiti prvo -->
+    <section class="panel">
+      <h2 class="panel-title">
+        <mat-icon>priority_high</mat-icon>
+        Najhitnije
+      </h2>
 
-  <section class="list" aria-label="Zahtjevi po statusu">
-    @for (c of rows(); track c.id) {
-      <div class="row status-{{ c.status }}">
-        <div class="row-main">
-          <span class="badge" [matTooltip]="statusLabels[c.status]">
-            <mat-icon>{{ statusIcons[c.status] }}</mat-icon>
-          </span>
+      @for (c of urgent(); track c.id) {
+        <a class="urgent status-{{ c.status }}" [routerLink]="['/katalog', c.id]">
+          <mat-icon class="urgent-icon">{{ statusIcons[c.status] }}</mat-icon>
+          <span class="urgent-id">{{ c.id }}</span>
+          <span class="urgent-title">{{ c.title }}</span>
+          <span class="urgent-detail">{{ statusText(c) }}</span>
+        </a>
+      } @empty {
+        <p class="empty">Svi zahtjevi imaju valjan dokaz.</p>
+      }
 
-          <a class="id" [routerLink]="['/katalog', c.id]">{{ c.id }}</a>
-          <span class="title">{{ c.title }}</span>
-
-          <span class="meta">
-            <span class="detail">{{ detail(c) }}</span>
-            @if (c.expiresAt) {
-              <span class="date">do {{ c.expiresAt | date: 'dd.MM.yyyy.' }}</span>
-            }
-            <span class="count">{{ c.evidenceCount }} dok.</span>
-          </span>
-
-          @if (c.status !== 'green') {
-            <button
-              mat-icon-button
-              type="button"
-              [attr.aria-expanded]="expanded() === c.id"
-              aria-label="Što je dobar dokaz"
-              matTooltip="Što je dobar dokaz"
-              (click)="toggle(c.id)"
-            >
-              <mat-icon>{{ expanded() === c.id ? 'expand_less' : 'lightbulb' }}</mat-icon>
-            </button>
-          }
-        </div>
-
-        @if (c.status !== 'green' && expanded() === c.id) {
-          <div class="tips">
-            <strong>Što je dobar dokaz:</strong>
-            <ul>
-              @for (tip of suggestionsFor(c); track tip) {
-                <li>{{ tip }}</li>
-              }
-            </ul>
-            <a mat-stroked-button [routerLink]="['/katalog', c.id]">Dodaj dokaz</a>
-          </div>
-        }
-      </div>
-    } @empty {
-      <p class="empty">Nijedan zahtjev ne odgovara odabranim filtrima.</p>
-    }
-  </section>
+      <a mat-button class="show-all" routerLink="/katalog" [queryParams]="{ status: 'red' }">
+        Prikaži sve u katalogu
+        <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </a>
+    </section>
+  </div>
 } @else {
   <mat-progress-bar mode="indeterminate" />
 }

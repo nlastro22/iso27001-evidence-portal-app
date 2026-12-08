@@ -4,20 +4,36 @@
     <p class="page-subtitle">Klauzule 4–10 i Annex A kontrole norme ISO/IEC 27001:2022</p>
   </div>
 
-  <mat-form-field appearance="outline" class="catalog-search" subscriptSizing="dynamic">
-    <mat-icon matPrefix>search</mat-icon>
-    <input
-      matInput
-      placeholder="Pretraži po oznaci ili nazivu"
-      [value]="search()"
-      (input)="onSearch($event)"
-    />
-    @if (search()) {
-      <button matSuffix mat-icon-button aria-label="Obriši pretragu" (click)="search.set('')">
-        <mat-icon>close</mat-icon>
-      </button>
-    }
-  </mat-form-field>
+  <div class="filters">
+    <mat-form-field appearance="outline" class="status-filter" subscriptSizing="dynamic">
+      <mat-icon matPrefix>filter_list</mat-icon>
+      <mat-select
+        [value]="status()"
+        (selectionChange)="status.set($event.value)"
+        aria-label="Status dokaza"
+      >
+        <mat-option value="all">Svi statusi</mat-option>
+        @for (st of statuses; track st) {
+          <mat-option [value]="st">{{ statusLabels[st] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="catalog-search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        placeholder="Pretraži po oznaci ili nazivu"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+      @if (search()) {
+        <button matSuffix mat-icon-button aria-label="Obriši pretragu" (click)="search.set('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
 </div>
 
 @if (loading()) {
@@ -82,6 +98,18 @@
           </td>
         </ng-container>
 
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status dokaza</th>
+          <td mat-cell *matCellDef="let r" class="status-cell">
+            @if (statusOf(r); as s) {
+              <span class="status status-{{ s.status }}" [title]="statusLabels[s.status]">
+                <mat-icon>{{ statusIcons[s.status] }}</mat-icon>
+                {{ statusText(s) }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
         <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
         <tr
           mat-row
@@ -95,7 +123,7 @@
 
         <tr class="no-data" *matNoDataRow>
           <td [attr.colspan]="columns.length">
-            Nema zahtjeva za „{{ search() }}” u ovoj kategoriji.
+            Nema zahtjeva koji odgovaraju filtrima u ovoj kategoriji.
           </td>
         </tr>
       </table>

@@ -44,6 +44,18 @@
     <section class="section">
       <app-requirement-evidence [requirementId]="r.id" />
     </section>
-  </div>
 
+    <!-- Preporuke: što je dobar dokaz za ovaj zahtjev -->
+    <section class="section">
+      <h2 class="section-title">
+        <mat-icon>lightbulb</mat-icon>
+        Preporučeni dokazi
+      </h2>
+      <ul class="suggestions">
+        @for (s of suggestions(); track s) {
+          <li>{{ s }}</li>
+        }
+      </ul>
+    </section>
+  </div>
 }

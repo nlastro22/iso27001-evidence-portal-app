@@ -8,6 +8,14 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { CatalogService } from '../catalog.service';
 import { CATEGORIES, Requirement, categoryOf } from '../requirement';
 import { RequirementEvidence } from '../../evidence-portal/requirement-evidence/requirement-evidence';
+
+// Kad za zahtjev nema posebnih preporuka, prikažu se ove općenite
+const GENERIC_SUGGESTIONS = [
+  'Odobrena politika ili postupak koji pokriva ovaj zahtjev',
+  'Zapis o provedbi (izvještaj, screenshot ili konfiguracija) s datumom',
+  'Atestacija vlasnika s datumom zadnjeg i sljedećeg pregleda',
+];
+
 @Component({
   imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, RequirementEvidence],
   selector: 'app-requirement-detail',
@@ -25,6 +33,12 @@ export class RequirementDetail implements OnInit {
   protected readonly category = computed(() => {
     const r = this.requirement();
     return r ? CATEGORIES.find((c) => c.key === categoryOf(r))! : null;
+  });
+
+  // Preporučeni dokazi za ovaj zahtjev (ili općenite ako ih nema)
+  protected readonly suggestions = computed(() => {
+    const list = this.requirement()?.suggestions ?? [];
+    return list.length ? list : GENERIC_SUGGESTIONS;
   });
 
   ngOnInit(): void {
