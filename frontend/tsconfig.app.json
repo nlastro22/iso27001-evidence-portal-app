@@ -8,5 +8,8 @@
     "types": []
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.spec.ts"]
+    "exclude": [
+    "src/**/*.spec.ts",
+    "src/app/features/evidence-portal/requirement_evidence/**"  
+  ]
 }

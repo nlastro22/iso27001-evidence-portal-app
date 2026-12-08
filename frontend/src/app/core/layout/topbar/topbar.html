@@ -2,7 +2,7 @@
   <mat-chip-set>
     <mat-chip highlighted>
       <mat-icon matChipAvatar>donut_large</mat-icon>
-      {{ coverage }}% Pokriveno
+        {{ coverage() === null ? '–' : coverage() + '%' }} Pokriveno
     </mat-chip>
   </mat-chip-set>
 

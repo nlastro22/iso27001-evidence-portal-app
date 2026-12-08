@@ -1,4 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -8,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../../features/auth/auth.service';
+import { DashboardService } from '../../../features/dashboard/dashboard.service';
 
 @Component({
   imports: [
@@ -26,8 +30,17 @@ import { AuthService } from '../../../features/auth/auth.service';
 })
 export class Topbar {
   protected readonly auth = inject(AuthService);
+  protected readonly dashboard = inject(DashboardService);
+  protected readonly coverage = this.dashboard.coverage;
 
-  protected readonly coverage = 78;
+  constructor() {
+    inject(Router)
+      .events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.dashboard.load());
+  }
 
   protected readonly initials = computed(() =>
     (this.auth.user()?.name ?? '')
