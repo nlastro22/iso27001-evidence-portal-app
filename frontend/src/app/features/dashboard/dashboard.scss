@@ -37,7 +37,7 @@
   padding: 16px 20px;
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 16px;
-  background: var(--mat-sys-surface-container-lowest, #fff);
+  background: var(--mat-sys-surface-container-lowest);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -49,12 +49,15 @@
   }
 
   &[class*='status-'] {
-    cursor: pointer;
     border-left: 6px solid var(--status-color);
+    text-decoration: none;
 
-    &:hover,
-    &.active {
+    &:hover {
       background: var(--status-bg);
+    }
+
+    .kpi-note {
+      color: var(--mat-sys-on-surface-variant);
     }
   }
 }
@@ -92,95 +95,147 @@
   background: var(--status-color);
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin-bottom: 8px;
-
-  .search {
-    width: 280px;
-  }
-
-  .category {
-    width: 200px;
-  }
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
 }
 
-.list {
+.panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.row {
+  gap: 4px;
+  padding: 16px 20px;
   border: 1px solid var(--mat-sys-outline-variant);
-  border-left: 6px solid var(--status-color);
-  border-radius: 12px;
-  background: var(--mat-sys-surface-container-lowest, #fff);
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-lowest);
 }
 
-.row-main {
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-medium);
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+// Redak kategorije: ikona, naziv i traka, pa postotak
+.category {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 12px;
-}
-
-.badge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--status-bg);
-  color: var(--status-color);
-}
-
-.id {
-  flex: none;
-  min-width: 56px;
-  font: var(--mat-sys-title-small);
-  color: var(--mat-sys-primary);
+  padding: 8px;
+  border-radius: 12px;
+  color: inherit;
   text-decoration: none;
 
   &:hover {
-    text-decoration: underline;
+    background: var(--theme-bg);
   }
 }
 
-.title {
+.category-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--theme-bg);
+  color: var(--theme-color);
+}
+
+.category-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   flex: 1;
   min-width: 0;
 }
 
-.meta {
+.category-label {
+  font: var(--mat-sys-title-small);
+}
+
+.bar {
   display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.category-numbers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   flex: none;
-  align-items: baseline;
-  gap: 12px;
+  min-width: 64px;
+}
+
+.category-percent {
+  font: var(--mat-sys-title-medium);
+  color: var(--theme-color);
+}
+
+.category-count {
   font: var(--mat-sys-body-small);
   color: var(--mat-sys-on-surface-variant);
 }
 
-.detail {
+// Redak u popisu "Najhitnije"
+.urgent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+  }
+}
+
+.urgent-icon {
+  flex: none;
+  color: var(--status-color);
+}
+
+.urgent-id {
+  flex: none;
+  min-width: 56px;
+  font: var(--mat-sys-title-small);
+  color: var(--mat-sys-primary);
+}
+
+.urgent-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.urgent-detail {
+  flex: none;
   font: var(--mat-sys-label-large);
   color: var(--status-color);
 }
 
-.tips {
-  padding: 0 16px 16px 56px;
-
-  ul {
-    margin: 4px 0 12px;
-    padding-left: 20px;
-  }
+.show-all {
+  align-self: flex-end;
+  margin-top: 4px;
 }
 
 .empty {
-  padding: 32px;
+  padding: 24px;
   text-align: center;
   color: var(--mat-sys-on-surface-variant);
 }
@@ -190,7 +245,7 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .meta {
-    display: none;
+  .panels {
+    grid-template-columns: 1fr;
   }
 }

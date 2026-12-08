@@ -7,6 +7,7 @@ export interface Requirement {
   parentId: string | null;
   cadenceName: string | null;
   cadenceDays: number | null;
+  suggestions?: string[];
 }
 
 export type RequirementType = 'clause' | 'control';

@@ -48,6 +48,20 @@ export const STATUS_ICONS: Record<Status, string> = {
   red: 'error',
 };
 
+// Kratki opis statusa, npr. "Ističe za 12 d" (koristi se u dashboardu i katalogu)
+export function statusText(control: DashboardControl): string {
+  switch (control.reason) {
+    case 'missing':
+      return 'Nema dokaza';
+    case 'expired':
+      return `Isteklo prije ${Math.abs(control.daysLeft!)} d`;
+    case 'expiring':
+      return control.daysLeft === 0 ? 'Ističe danas' : `Ističe za ${control.daysLeft} d`;
+    default:
+      return `Vrijedi još ${control.daysLeft} d`;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly http = inject(HttpClient);

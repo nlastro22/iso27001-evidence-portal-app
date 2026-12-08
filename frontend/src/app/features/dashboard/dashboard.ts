@@ -1,47 +1,23 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { CATEGORIES, Category } from '../catalog-page/requirement';
+import { CATEGORIES } from '../catalog-page/requirement';
 import {
-  DashboardControl,
   DashboardService,
   STATUS_ICONS,
   STATUS_LABELS,
   Status,
+  statusText,
 } from './dashboard.service';
 
-type StatusFilter = Status | 'all';
-
-const STATUS_ORDER: Record<Status, number> = { red: 0, amber: 1, green: 2 };
-
-const GENERIC_SUGGESTIONS = [
-  'Odobrena politika ili postupak koji pokriva ovaj zahtjev',
-  'Zapis o provedbi (izvještaj, screenshot ili konfiguracija) s datumom',
-  'Atestacija vlasnika s datumom zadnjeg i sljedećeg pregleda',
-];
+// Koliko stavki prikazati u popisu "Najhitnije"
+const URGENT_LIMIT = 6;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [
-    DatePipe,
-    RouterLink,
-    MatButtonModule,
-    MatIconModule,
-    MatChipsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatProgressBarModule,
-    MatTooltipModule,
-  ],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -50,30 +26,43 @@ export class Dashboard {
 
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly statusIcons = STATUS_ICONS;
-  protected readonly categories = CATEGORIES;
+  protected readonly statusText = statusText;
   protected readonly statuses: Status[] = ['red', 'amber', 'green'];
-
-  protected readonly statusFilter = signal<StatusFilter>('all');
-  protected readonly categoryFilter = signal<Category | ''>('');
-  protected readonly search = signal('');
-  protected readonly expanded = signal<string | null>(null);
 
   protected readonly summary = computed(() => this.dashboard.data()?.summary ?? null);
 
-  protected readonly rows = computed(() => {
-    const status = this.statusFilter();
-    const category = this.categoryFilter();
-    const term = this.search().trim().toLowerCase();
+  // Pokrivenost po kategoriji: koliko zahtjeva ima valjan dokaz (zeleno ili narančasto)
+  protected readonly byCategory = computed(() => {
+    const controls = this.dashboard.data()?.controls ?? [];
 
-    return (this.dashboard.data()?.controls ?? [])
-      .filter((c) => status === 'all' || c.status === status)
-      .filter((c) => !category || (c.theme ?? 'clause') === category)
-      .filter((c) => !term || `${c.id} ${c.title}`.toLowerCase().includes(term))
-      .sort(
-        (a, b) =>
-          STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
-          (a.daysLeft ?? -Infinity) - (b.daysLeft ?? -Infinity),
-      );
+    return CATEGORIES.map((category) => {
+      const items = controls.filter((c) => (c.theme ?? 'clause') === category.key);
+      const count = (status: Status) => items.filter((c) => c.status === status).length;
+      const total = items.length;
+      const green = count('green');
+      const amber = count('amber');
+      const covered = green + amber;
+
+      return {
+        ...category,
+        total,
+        covered,
+        percent: total ? Math.round((covered / total) * 100) : 0,
+        green: total ? (green / total) * 100 : 0,
+        amber: total ? (amber / total) * 100 : 0,
+      };
+    });
+  });
+
+  // Najprije dokazi koji su istekli ili uskoro ističu (po broju dana), zatim zahtjevi bez dokaza
+  protected readonly urgent = computed(() => {
+    const controls = this.dashboard.data()?.controls ?? [];
+    const dated = controls
+      .filter((c) => c.status !== 'green' && c.daysLeft !== null)
+      .sort((a, b) => a.daysLeft! - b.daysLeft!);
+    const missing = controls.filter((c) => c.reason === 'missing');
+
+    return [...dated, ...missing].slice(0, URGENT_LIMIT);
   });
 
   constructor() {
@@ -83,32 +72,5 @@ export class Dashboard {
   protected percent(count: number): number {
     const total = this.summary()?.total ?? 0;
     return total ? (count / total) * 100 : 0;
-  }
-
-  protected toggle(id: string): void {
-    this.expanded.update((current) => (current === id ? null : id));
-  }
-
-  protected suggestionsFor(control: DashboardControl): string[] {
-    return control.suggestions.length ? control.suggestions : GENERIC_SUGGESTIONS;
-  }
-
-  protected detail(control: DashboardControl): string {
-    switch (control.reason) {
-      case 'missing':
-        return 'Nema dokaza';
-      case 'expired':
-        return `Isteklo prije ${Math.abs(control.daysLeft!)} d`;
-      case 'expiring':
-        return control.daysLeft === 0 ? 'Ističe danas' : `Ističe za ${control.daysLeft} d`;
-      default:
-        return `Vrijedi još ${control.daysLeft} d`;
-    }
-  }
-
-  protected clearFilters(): void {
-    this.statusFilter.set('all');
-    this.categoryFilter.set('');
-    this.search.set('');
   }
 }

@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import db from "./database.js";
 import { demoEvidence } from "./seed-data/demo-evidence.js";
 import { makePdf, makePng } from "../utils/demo-files.js";
+import { nextReviewDate } from "../utils/review.js";
 
 const UPLOADS = "uploads";
 const DAY = 24 * 60 * 60 * 1000;
@@ -35,14 +36,18 @@ function buildFile(file, title) {
   }
 }
 
-const requirementCount = db.prepare("SELECT COUNT(*) AS n FROM requirements").get().n;
+const requirementCount = db
+  .prepare("SELECT COUNT(*) AS n FROM requirements")
+  .get().n;
 if (requirementCount === 0) {
   console.error("Katalog je prazan. Prvo pokrenite: npm run seed");
   process.exit(1);
 }
 
 const findUser = db.prepare("SELECT id FROM users WHERE email = ?");
-const findByTitle = db.prepare("SELECT id, file_path FROM evidence WHERE title = ?");
+const findByTitle = db.prepare(
+  "SELECT id, file_path FROM evidence WHERE title = ?",
+);
 const deleteEvidence = db.prepare("DELETE FROM evidence WHERE id = ?");
 const requirementExists = db.prepare("SELECT 1 FROM requirements WHERE id = ?");
 
@@ -101,7 +106,10 @@ try {
       item.owner ?? null,
       dateFromToday(-item.collectedDaysAgo),
       dateFromToday(-item.lastReviewedDaysAgo),
-      dateFromToday(item.nextReviewInDays),
+      nextReviewDate(
+        dateFromToday(-item.lastReviewedDaysAgo),
+        item.requirementIds,
+      ),
       findUser.get(item.createdBy)?.id ?? null,
     );
 
@@ -126,13 +134,18 @@ try {
     }
   }
 
-  const controls = [...linkedRequirements].filter((id) => id.startsWith("A.")).length;
+  const controls = [...linkedRequirements].filter((id) =>
+    id.startsWith("A."),
+  ).length;
   console.log(
     `Upisano: ${demoEvidence.length} demo dokaza, povezano s ${controls} kontrola ` +
       `i ${linkedRequirements.size - controls} klauzula; ${writtenFiles.length} datoteka u uploads/.`,
   );
 } catch (error) {
   db.exec("ROLLBACK");
-  console.error("Greška pri upisu demo podataka, ništa nije spremljeno:", error.message);
+  console.error(
+    "Greška pri upisu demo podataka, ništa nije spremljeno:",
+    error.message,
+  );
   process.exit(1);
 }

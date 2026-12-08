@@ -13,9 +13,18 @@
   gap: 24px;
 }
 
-.catalog-search {
-  width: 360px;
+.filters {
+  display: flex;
+  gap: 12px;
   @include mat.form-field-density(-4);
+}
+
+.status-filter {
+  width: 230px;
+}
+
+.catalog-search {
+  width: 340px;
 }
 
 .categories {
@@ -109,12 +118,11 @@ table {
   background: transparent;
 }
 
+// Zaglavlje tablice u boji odabrane kategorije
 th.mat-mdc-header-cell {
-  background: white;
-}
-
-mat-paginator {
-  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--theme-bg);
+  color: var(--theme-color);
+  font: var(--mat-sys-title-small);
 }
 
 .id-cell {
@@ -125,8 +133,8 @@ mat-paginator {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 8px;
-  background: var(--cat-container);
-  color: var(--cat);
+  background: var(--theme-bg);
+  color: var(--theme-color);
   font: var(--mat-sys-label-large);
   white-space: nowrap;
 }
@@ -161,6 +169,44 @@ mat-paginator {
     width: 18px;
     height: 18px;
   }
+}
+
+// Status dokaza: zeleno, narančasto ili crveno
+.status-cell {
+  width: 200px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: 999px;
+  background: var(--status-bg);
+  color: var(--status-color);
+  font: var(--mat-sys-label-large);
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.status-green {
+  --status-color: var(--app-success);
+  --status-bg: var(--app-success-container);
+}
+
+.status-amber {
+  --status-color: var(--app-warning);
+  --status-bg: var(--app-warning-container);
+}
+
+.status-red {
+  --status-color: var(--mat-sys-error);
+  --status-bg: var(--mat-sys-error-container);
 }
 
 td.mat-mdc-cell {
