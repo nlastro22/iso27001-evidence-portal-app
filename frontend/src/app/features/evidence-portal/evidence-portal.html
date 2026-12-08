@@ -1,1 +1,134 @@
-<p>evidence-portal works!</p>
+<h1 class="page-title">Arhiva dokaza</h1>
+<p class="page-subtitle">Svi dokazi prikupljeni za klauzule i kontrole ISO 27001.</p>
+
+<form class="filters" [formGroup]="filters">
+  <mat-form-field appearance="outline" class="filter-search">
+    <mat-label>Pretraga</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput formControlName="search" placeholder="Naslov, opis ili ime datoteke" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Tip dokaza</mat-label>
+    <mat-select formControlName="type">
+      <mat-option value="">Svi tipovi</mat-option>
+      @for (type of types; track type) {
+        <mat-option [value]="type">{{ typeLabel(type) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Kontrola</mat-label>
+    <input matInput formControlName="requirementId" placeholder="npr. A.5.1" />
+  </mat-form-field>
+
+  <button mat-button type="button" (click)="clearFilters()">
+    <mat-icon>filter_alt_off</mat-icon>
+    Očisti filtre
+  </button>
+</form>
+
+@if (error()) {
+  <div class="error" role="alert">
+    <mat-icon>error</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+}
+
+@if (loading()) {
+  <div class="state">
+    <mat-progress-spinner mode="indeterminate" diameter="32" />
+  </div>
+} @else if (evidence().length === 0) {
+  <div class="state">
+    <mat-icon>inventory_2</mat-icon>
+    <span>Nema dokaza za odabrane filtre.</span>
+  </div>
+} @else {
+  <table mat-table [dataSource]="evidence()" class="table">
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>Tip</th>
+      <td mat-cell *matCellDef="let item">
+        <span class="type">
+          <mat-icon>{{ typeIcon(item.type) }}</mat-icon>
+          {{ typeLabel(item.type) }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="title">
+      <th mat-header-cell *matHeaderCellDef>Naslov</th>
+      <td mat-cell *matCellDef="let item">
+        <div class="title">{{ item.title }}</div>
+        @if (item.description) {
+          <div class="muted">{{ item.description }}</div>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="requirements">
+      <th mat-header-cell *matHeaderCellDef>Kontrole</th>
+      <td mat-cell *matCellDef="let item">
+        <mat-chip-set>
+          @for (id of item.requirementIds; track id) {
+            <mat-chip>{{ id }}</mat-chip>
+          } @empty {
+            <span class="muted">—</span>
+          }
+        </mat-chip-set>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="details">
+      <th mat-header-cell *matHeaderCellDef>Detalji</th>
+      <td mat-cell *matCellDef="let item">
+        @switch (item.type) {
+          @case ('link') {
+            <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
+          }
+          @case ('config') {
+            <code class="config">{{ item.configText | slice: 0 : 60 }}…</code>
+          }
+          @case ('attestation') {
+            <div>Vlasnik: {{ item.owner }}</div>
+            <div class="muted">Sljedeći pregled: {{ item.nextReviewAt | date: 'dd.MM.yyyy.' }}</div>
+          }
+          @default {
+            <div>{{ item.fileName }}</div>
+            <div class="muted" [matTooltip]="item.sha256">
+              SHA-256: {{ item.sha256 | slice: 0 : 12 }}…
+            </div>
+          }
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="date">
+      <th mat-header-cell *matHeaderCellDef>Prikupljeno</th>
+      <td mat-cell *matCellDef="let item">
+        <div>{{ item.collectedAt | date: 'dd.MM.yyyy.' }}</div>
+        @if (item.createdBy) {
+          <div class="muted">{{ item.createdBy }}</div>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let item" class="actions">
+        @if (item.fileName) {
+          <a mat-icon-button [href]="fileUrl(item)" matTooltip="Preuzmi datoteku">
+            <mat-icon>download</mat-icon>
+          </a>
+        }
+        <button mat-icon-button type="button" matTooltip="Obriši" (click)="remove(item)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+}

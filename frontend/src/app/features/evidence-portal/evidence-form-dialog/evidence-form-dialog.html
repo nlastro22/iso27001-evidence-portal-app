@@ -1,0 +1,131 @@
+<h2 mat-dialog-title>
+  @if (isEdit) {
+    Uredi dokaz
+  } @else {
+    Novi dokaz za {{ data.requirementId }}
+  }
+</h2>
+<mat-dialog-content>
+  <form id="evidence-form" class="form" [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline">
+      <mat-label>Tip dokaza</mat-label>
+      <mat-select formControlName="type">
+        @for (t of types; track t) {
+          <mat-option [value]="t">{{ typeLabels[t] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Naslov</mat-label>
+      <input matInput formControlName="title" />
+      @if (form.controls.title.hasError('required')) {
+        <mat-error>Naslov je obavezan.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Opis</mat-label>
+      <textarea matInput formControlName="description" rows="2"></textarea>
+    </mat-form-field>
+
+    @switch (type()) {
+      @case ('link') {
+        <mat-form-field appearance="outline">
+          <mat-label>URL</mat-label>
+          <input matInput formControlName="url" placeholder="https://..." />
+          @if (form.controls.url.hasError('required')) {
+            <mat-error>URL je obavezan.</mat-error>
+          } @else if (form.controls.url.hasError('pattern')) {
+            <mat-error>URL mora počinjati s http:// ili https://</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      @case ('config') {
+        <mat-form-field appearance="outline">
+          <mat-label>Konfiguracija</mat-label>
+          <textarea
+            matInput
+            class="mono"
+            formControlName="configText"
+            rows="8"
+            placeholder="Zalijepite izvoz konfiguracije"
+          ></textarea>
+          @if (form.controls.configText.hasError('required')) {
+            <mat-error>Upišite tekst konfiguracije.</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      @case ('attestation') {
+        <mat-form-field appearance="outline">
+          <mat-label>Vlasnik</mat-label>
+          <input matInput formControlName="owner" placeholder="Ime i prezime ili uloga" />
+          @if (form.controls.owner.hasError('required')) {
+            <mat-error>Vlasnik je obavezan.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Zadnji pregled</mat-label>
+            <input matInput type="date" formControlName="lastReviewedAt" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Sljedeći pregled</mat-label>
+            <input matInput type="date" formControlName="nextReviewAt" />
+            @if (form.controls.nextReviewAt.hasError('required')) {
+              <mat-error>Datum je obavezan.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
+
+      @default {
+        <div class="file">
+          <input #fileInput type="file" hidden [accept]="accept()" (change)="onFileSelected($event)" />
+          <button mat-stroked-button type="button" (click)="fileInput.click()">
+            <mat-icon>upload_file</mat-icon>
+            {{ type() === 'screenshot' ? 'Odaberi sliku' : 'Odaberi datoteku' }}
+          </button>
+
+                   @if (file(); as f) {
+            <span>{{ f.name }} ({{ f.size / 1024 | number: '1.0-0' }} KB)</span>
+          } @else if (existing?.fileName) {
+            <span class="muted">Trenutno: {{ existing?.fileName }}</span>
+          } @else {
+            <span class="muted">Ništa nije odabrano</span>
+          }
+        </div>
+
+        @if (fileError()) {
+          <div class="field-error">{{ fileError() }}</div>
+        }
+
+                @if (isEdit && existing?.fileName) {
+          <div class="hint">Odaberite novu datoteku samo ako želite zamijeniti postojeću.</div>
+        }
+      }
+    }
+
+    @if (error()) {
+      <div class="error" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="saving()">Odustani</button>
+  <button mat-flat-button type="submit" form="evidence-form" [disabled]="saving()">
+    @if (saving()) {
+      <mat-progress-spinner mode="indeterminate" diameter="20" />
+    } @else {
+      Spremi
+    }
+  </button>
+</mat-dialog-actions>
