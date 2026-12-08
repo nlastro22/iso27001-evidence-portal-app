@@ -17,29 +17,53 @@ const trainingScreen = [
   ...[0.98, 0.95, 0.91, 0.87, 0.97].flatMap((share, i) => [
     { x: 164, y: 112 + i * 44, w: 110, h: 12, color: "#8a93a3" },
     { x: 290, y: 108 + i * 44, w: 320, h: 20, color: "#dfe4ec" },
-    { x: 290, y: 108 + i * 44, w: Math.round(320 * share), h: 20, color: "#1b873f" },
+    {
+      x: 290,
+      y: 108 + i * 44,
+      w: Math.round(320 * share),
+      h: 20,
+      color: "#1b873f",
+    },
   ]),
 ];
 
 const antivirusScreen = [
   ...screenFrame,
   { x: 164, y: 68, w: 200, h: 18, color: "#2b2f36" },
-  ...[0, 1, 2].map((i) => ({ x: 164 + i * 152, y: 108, w: 136, h: 96, color: "#d7f5df" })),
-  ...[0, 1, 2].map((i) => ({ x: 180 + i * 152, y: 124, w: 40, h: 40, color: "#1b873f" })),
-  ...[0, 1, 2, 3].map((i) => ({ x: 164, y: 232 + i * 28, w: 440, h: 16, color: "#dfe4ec" })),
+  ...[0, 1, 2].map((i) => ({
+    x: 164 + i * 152,
+    y: 108,
+    w: 136,
+    h: 96,
+    color: "#d7f5df",
+  })),
+  ...[0, 1, 2].map((i) => ({
+    x: 180 + i * 152,
+    y: 124,
+    w: 40,
+    h: 40,
+    color: "#1b873f",
+  })),
+  ...[0, 1, 2, 3].map((i) => ({
+    x: 164,
+    y: 232 + i * 28,
+    w: 440,
+    h: 16,
+    color: "#dfe4ec",
+  })),
 ];
 
 export const demoEvidence = [
   {
     type: "document",
     title: "Politika informacijske sigurnosti v2.1",
-    description: "Krovna politika ISMS-a, odobrena od uprave i objavljena na intranetu.",
+    description:
+      "Krovna politika ISMS-a, odobrena od uprave i objavljena na intranetu.",
     requirementIds: ["A.5.1", "5.2"],
     owner: "Marko Horvat",
     createdBy: "marko.horvat@portal.local",
     collectedDaysAgo: 120,
     lastReviewedDaysAgo: 120,
-    nextReviewInDays: 245,
     file: {
       kind: "pdf",
       name: "Politika_informacijske_sigurnosti_v2.1.pdf",
@@ -64,13 +88,13 @@ export const demoEvidence = [
   {
     type: "document",
     title: "Registar informacijske imovine",
-    description: "Popis imovine s vlasnicima i klasifikacijom, izvoz iz CMDB-a.",
+    description:
+      "Popis imovine s vlasnicima i klasifikacijom, izvoz iz CMDB-a.",
     requirementIds: ["A.5.9"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 40,
     lastReviewedDaysAgo: 40,
-    nextReviewInDays: 325,
     file: {
       kind: "txt",
       name: "Registar_imovine_2026.txt",
@@ -89,13 +113,13 @@ export const demoEvidence = [
   {
     type: "document",
     title: "Politika kontrole pristupa",
-    description: "Pravila dodjele, izmjene i ukidanja prava pristupa (načelo najmanjih ovlasti).",
+    description:
+      "Pravila dodjele, izmjene i ukidanja prava pristupa (načelo najmanjih ovlasti).",
     requirementIds: ["A.5.15"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 200,
     lastReviewedDaysAgo: 200,
-    nextReviewInDays: 165,
     file: {
       kind: "pdf",
       name: "Politika_kontrole_pristupa_v1.3.pdf",
@@ -119,18 +143,17 @@ export const demoEvidence = [
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 25,
     lastReviewedDaysAgo: 25,
-    nextReviewInDays: 65,
   },
   {
     type: "document",
     title: "Plan odgovora na sigurnosne incidente",
-    description: "Uloge, eskalacija i koraci obrade incidenata; uključuje kontakt listu.",
+    description:
+      "Uloge, eskalacija i koraci obrade incidenata; uključuje kontakt listu.",
     requirementIds: ["A.5.24", "A.5.26"],
     owner: "Marko Horvat",
     createdBy: "marko.horvat@portal.local",
     collectedDaysAgo: 300,
     lastReviewedDaysAgo: 300,
-    nextReviewInDays: 65,
     file: {
       kind: "pdf",
       name: "Plan_odgovora_na_incidente.pdf",
@@ -148,37 +171,41 @@ export const demoEvidence = [
   {
     type: "link",
     title: "Izvještaj o testu plana kontinuiteta (BCP test 2026)",
-    description: "Zapisnik godišnjeg testa oporavka ključnih ICT usluga na internom wikiju.",
+    description:
+      "Zapisnik godišnjeg testa oporavka ključnih ICT usluga na internom wikiju.",
     requirementIds: ["A.5.30"],
     owner: "Marko Horvat",
     createdBy: "marko.horvat@portal.local",
     url: "https://wiki.portal.local/bcp/test-2026",
     collectedDaysAgo: 90,
     lastReviewedDaysAgo: 90,
-    nextReviewInDays: 275,
   },
   {
     type: "screenshot",
     title: "Završenost edukacije o sigurnosti (LMS)",
-    description: "Snimka zaslona LMS-a: postotak završene godišnje edukacije po odjelima.",
+    description:
+      "Snimka zaslona LMS-a: postotak završene godišnje edukacije po odjelima.",
     requirementIds: ["A.6.3", "7.3"],
     owner: "Ivan Babić",
     createdBy: "ivan.babic@portal.local",
     collectedDaysAgo: 60,
     lastReviewedDaysAgo: 60,
-    nextReviewInDays: 305,
-    file: { kind: "png", name: "LMS_edukacija_zavrsenost.png", rects: trainingScreen },
+    file: {
+      kind: "png",
+      name: "LMS_edukacija_zavrsenost.png",
+      rects: trainingScreen,
+    },
   },
   {
     type: "attestation",
     title: "Pregled evidencije ulaska u server sobu",
-    description: "Pregledani zapisi kartičnog sustava; nema neovlaštenih ulazaka.",
+    description:
+      "Pregledani zapisi kartičnog sustava; nema neovlaštenih ulazaka.",
     requirementIds: ["A.7.2"],
     owner: "Ivan Babić",
     createdBy: "ivan.babic@portal.local",
     collectedDaysAgo: 400,
     lastReviewedDaysAgo: 400,
-    nextReviewInDays: -35, // namjerno istekao, da se vidi upozorenje
   },
   {
     type: "config",
@@ -189,7 +216,6 @@ export const demoEvidence = [
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 30,
     lastReviewedDaysAgo: 30,
-    nextReviewInDays: 60,
     configText: [
       "# /etc/sudoers.d/admins",
       "Defaults  logfile=/var/log/sudo.log",
@@ -201,13 +227,13 @@ export const demoEvidence = [
   {
     type: "config",
     title: "Politika višefaktorske autentifikacije",
-    description: "Izvoz pravila uvjetnog pristupa (MFA obavezan za sve korisnike).",
+    description:
+      "Izvoz pravila uvjetnog pristupa (MFA obavezan za sve korisnike).",
     requirementIds: ["A.8.5"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 15,
     lastReviewedDaysAgo: 15,
-    nextReviewInDays: 350,
     configText: JSON.stringify(
       {
         policy: "Require MFA for all users",
@@ -223,14 +249,18 @@ export const demoEvidence = [
   {
     type: "screenshot",
     title: "Konzola antivirusne zaštite – status uređaja",
-    description: "Svi uređaji imaju ažurne definicije; nema aktivnih prijetnji.",
+    description:
+      "Svi uređaji imaju ažurne definicije; nema aktivnih prijetnji.",
     requirementIds: ["A.8.7"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 10,
     lastReviewedDaysAgo: 10,
-    nextReviewInDays: 355,
-    file: { kind: "png", name: "Antivirus_konzola_status.png", rects: antivirusScreen },
+    file: {
+      kind: "png",
+      name: "Antivirus_konzola_status.png",
+      rects: antivirusScreen,
+    },
   },
   {
     type: "document",
@@ -239,9 +269,8 @@ export const demoEvidence = [
     requirementIds: ["A.8.13"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
-    collectedDaysAgo: 70,
-    lastReviewedDaysAgo: 70,
-    nextReviewInDays: 295,
+    collectedDaysAgo: 20,
+    lastReviewedDaysAgo: 20,
     file: {
       kind: "pdf",
       name: "Test_vracanja_backupa.pdf",
@@ -261,26 +290,25 @@ export const demoEvidence = [
     requirementIds: ["A.8.15"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
-    collectedDaysAgo: 50,
-    lastReviewedDaysAgo: 50,
-    nextReviewInDays: 315,
+    collectedDaysAgo: 12,
+    lastReviewedDaysAgo: 12,
     configText: [
       "# /etc/rsyslog.d/50-siem.conf",
-      "*.* action(type=\"omfwd\" target=\"siem.portal.local\" port=\"6514\"",
-      "           protocol=\"tcp\" StreamDriver=\"gtls\" StreamDriverMode=\"1\")",
+      '*.* action(type="omfwd" target="siem.portal.local" port="6514"',
+      '           protocol="tcp" StreamDriver="gtls" StreamDriverMode="1")',
       "# Rok čuvanja na SIEM-u: 365 dana",
     ].join("\n"),
   },
   {
     type: "config",
     title: "Pravila vatrozida FW-EDGE-01",
-    description: "Izvoz aktivnih pravila na rubnom vatrozidu nakon polugodišnjeg pregleda.",
+    description:
+      "Izvoz aktivnih pravila na rubnom vatrozidu nakon polugodišnjeg pregleda.",
     requirementIds: ["A.8.20"],
     owner: "Ana Kovač",
     createdBy: "ana.kovac@portal.local",
     collectedDaysAgo: 160,
     lastReviewedDaysAgo: 160,
-    nextReviewInDays: 20, // uskoro ističe
     configText: [
       "rule 10 allow tcp any -> 10.0.10.5 port 443   # web portal",
       "rule 20 allow tcp 10.0.0.0/16 -> any port 443 # izlazni HTTPS",
@@ -291,13 +319,13 @@ export const demoEvidence = [
   {
     type: "link",
     title: "Standard za korištenje kriptografije",
-    description: "Dopušteni algoritmi, duljine ključeva i upravljanje certifikatima.",
+    description:
+      "Dopušteni algoritmi, duljine ključeva i upravljanje certifikatima.",
     requirementIds: ["A.8.24"],
     owner: "Marko Horvat",
     createdBy: "marko.horvat@portal.local",
     url: "https://wiki.portal.local/security/kriptografija",
     collectedDaysAgo: 210,
     lastReviewedDaysAgo: 210,
-    nextReviewInDays: 155,
   },
 ];

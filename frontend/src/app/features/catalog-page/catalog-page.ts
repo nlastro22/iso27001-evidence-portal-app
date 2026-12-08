@@ -49,15 +49,12 @@ export class CatalogPage implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
 
-  // Svi zahtjevi s backenda (učitaju se jednom)
   private readonly requirements = signal<Requirement[]>([]);
 
-  // Filtri (pamte se u servisu)
   protected readonly category = this.catalogService.selectedCategory;
   protected readonly search = this.catalogService.searchTerm;
   protected readonly status = this.catalogService.statusFilter;
 
-  // Status svakog zahtjeva iz dashboarda, po oznaci (npr. 'A.8.13' → status)
   private readonly statusById = computed(() => {
     const map = new Map<string, DashboardControl>();
     for (const c of this.dashboard.data()?.controls ?? []) {
@@ -66,7 +63,6 @@ export class CatalogPage implements OnInit {
     return map;
   });
 
-  // Zahtjevi koji odgovaraju pretrazi i statusu (u svim kategorijama)
   private readonly matching = computed(() => {
     const term = this.search().trim().toLowerCase();
     const status = this.status();
@@ -74,13 +70,11 @@ export class CatalogPage implements OnInit {
     return this.requirements().filter((r) => {
       const matchesSearch =
         !term || [r.id, r.title, r.summary ?? ''].some((t) => t.toLowerCase().includes(term));
-      // Kad je odabran status, glavne klauzule (naslovi skupina) se skrivaju
       const matchesStatus = status === 'all' || this.statusOf(r)?.status === status;
       return matchesSearch && matchesStatus;
     });
   });
 
-  // Broj zahtjeva po kategoriji, za kartice na vrhu
   protected readonly counts = computed(() => {
     const counts: Partial<Record<Category, number>> = {};
     for (const r of this.matching()) {
@@ -90,13 +84,11 @@ export class CatalogPage implements OnInit {
     return counts;
   });
 
-  // Tablica prikazuje samo odabranu kategoriju
   protected readonly rows = computed(() =>
     this.matching().filter((r) => categoryOf(r) === this.category()),
   );
   protected readonly columns = ['id', 'title', 'cadence', 'status'];
 
-  // Kad se dođe s dashboarda samo sa statusom, odabere se prva kategorija koja ima rezultata
   private pickCategory = false;
 
   constructor() {
@@ -113,7 +105,6 @@ export class CatalogPage implements OnInit {
   }
 
   ngOnInit(): void {
-    // Linkovi s dashboarda, npr. /katalog?status=red ili /katalog?kategorija=people
     const params = this.route.snapshot.queryParamMap;
     const status = params.get('status') as StatusFilter | null;
     const category = params.get('kategorija') as Category | null;
@@ -148,14 +139,12 @@ export class CatalogPage implements OnInit {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-  // Klik na redak otvara detalje zahtjeva, npr. /katalog/A.8.20
   protected open(r: Requirement): void {
     if (!this.isGroup(r)) {
       this.router.navigate(['/katalog', r.id]);
     }
   }
 
-  // Glavne klauzule (4, 5, 6...) prikazuju se kao naslovi skupina
   protected isGroup(r: Requirement): boolean {
     return r.type === 'clause' && !r.parentId;
   }

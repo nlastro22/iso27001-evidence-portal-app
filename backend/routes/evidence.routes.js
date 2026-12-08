@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, unlinkSync } from "node:fs";
 import { extname, resolve } from "node:path";
 import db from "../db/database.js";
+import { nextReviewDate } from "../utils/review.js";
 
 const router = Router();
 
@@ -28,8 +29,13 @@ function sha256OfFile(path) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-
-const EVIDENCE_TYPES = ["document", "screenshot", "config", "link", "attestation"];
+const EVIDENCE_TYPES = [
+  "document",
+  "screenshot",
+  "config",
+  "link",
+  "attestation",
+];
 const FILE_TYPES = ["document", "screenshot"];
 
 const DOCUMENT_MIME_TYPES = [
@@ -53,7 +59,8 @@ function isValidUrl(value) {
 function validateEvidence(body, file, hasExistingFile = false) {
   if (!EVIDENCE_TYPES.includes(body.type)) return "Nepoznat tip dokaza.";
   if (!body.title?.trim()) return "Naslov je obavezan.";
-  if (file && !FILE_TYPES.includes(body.type)) return "Ovaj tip dokaza ne prima datoteku.";
+  if (file && !FILE_TYPES.includes(body.type))
+    return "Ovaj tip dokaza ne prima datoteku.";
 
   switch (body.type) {
     case "document":
@@ -63,17 +70,18 @@ function validateEvidence(body, file, hasExistingFile = false) {
       break;
     case "screenshot":
       if (!file && !hasExistingFile) return "Za screenshot je potrebna slika.";
-      if (file && !file.mimetype.startsWith("image/")) return "Screenshot mora biti slika.";
+      if (file && !file.mimetype.startsWith("image/"))
+        return "Screenshot mora biti slika.";
       break;
     case "config":
       if (!body.configText?.trim()) return "Upišite tekst konfiguracije.";
       break;
     case "link":
-      if (!isValidUrl(body.url)) return "Upišite ispravan URL (http:// ili https://).";
+      if (!isValidUrl(body.url))
+        return "Upišite ispravan URL (http:// ili https://).";
       break;
     case "attestation":
       if (!body.owner?.trim()) return "Vlasnik je obavezan.";
-      if (!body.nextReviewAt) return "Datum sljedećeg pregleda je obavezan.";
       break;
   }
 
@@ -97,8 +105,7 @@ function removeUploadedFile(file) {
 function deleteStoredFile(fileName) {
   try {
     unlinkSync(resolve("uploads", fileName));
-  } catch {
-  }
+  } catch {}
 }
 
 function toEvidenceResponse(row) {
@@ -121,7 +128,6 @@ function toEvidenceResponse(row) {
     requirementIds: row.requirement_ids ? row.requirement_ids.split(",") : [],
   };
 }
-
 
 const insertEvidence = db.prepare(`
   INSERT INTO evidence (
@@ -161,7 +167,9 @@ router.get("/", (req, res) => {
     params.push(requirementId);
   }
   if (search) {
-    conditions.push("(e.title LIKE ? OR e.description LIKE ? OR e.file_name LIKE ?)");
+    conditions.push(
+      "(e.title LIKE ? OR e.description LIKE ? OR e.file_name LIKE ?)",
+    );
     const term = `%${search}%`;
     params.push(term, term, term);
   }
@@ -183,9 +191,6 @@ router.get("/", (req, res) => {
   res.json(rows.map(toEvidenceResponse));
 });
 
-
-
-
 router.get("/:id/file", (req, res) => {
   const evidence = db
     .prepare("SELECT file_path, file_name FROM evidence WHERE id = ?")
@@ -204,7 +209,6 @@ router.get("/:id/file", (req, res) => {
     }
   });
 });
-
 
 router.post("/", upload.single("file"), (req, res) => {
   const body = req.body;
@@ -235,7 +239,7 @@ router.post("/", upload.single("file"), (req, res) => {
       body.type === "config" ? body.configText : null,
       body.owner?.trim() || null,
       body.lastReviewedAt || null,
-      body.nextReviewAt || null,
+      body.nextReviewAt || nextReviewDate(body.lastReviewedAt, requirementIds),
       userId,
     );
 
@@ -254,10 +258,11 @@ router.post("/", upload.single("file"), (req, res) => {
   }
 });
 
-
 router.put("/:id", upload.single("file"), (req, res) => {
   const file = req.file;
-  const existing = db.prepare("SELECT * FROM evidence WHERE id = ?").get(req.params.id);
+  const existing = db
+    .prepare("SELECT * FROM evidence WHERE id = ?")
+    .get(req.params.id);
 
   if (!existing) {
     removeUploadedFile(file);
@@ -292,7 +297,11 @@ router.put("/:id", upload.single("file"), (req, res) => {
       body.type === "config" ? body.configText : null,
       body.owner?.trim() || null,
       body.lastReviewedAt || null,
-      body.nextReviewAt || null,
+      body.nextReviewAt ||
+        nextReviewDate(
+          body.lastReviewedAt || (file ? null : existing.collected_at),
+          requirementIds,
+        ),
       existing.id,
     );
 
@@ -305,7 +314,9 @@ router.put("/:id", upload.single("file"), (req, res) => {
   } catch (err) {
     db.exec("ROLLBACK");
     removeUploadedFile(file);
-    return res.status(400).json({ message: `Dokaz nije spremljen: ${err.message}` });
+    return res
+      .status(400)
+      .json({ message: `Dokaz nije spremljen: ${err.message}` });
   }
 
   if (file && existing.file_path) {
@@ -314,7 +325,6 @@ router.put("/:id", upload.single("file"), (req, res) => {
 
   res.json({ id: existing.id, sha256 });
 });
-
 
 router.delete("/:id", (req, res) => {
   const existing = db
@@ -334,18 +344,18 @@ router.delete("/:id", (req, res) => {
   res.status(204).end();
 });
 
-
 router.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     let message = `Greška pri uploadu: ${err.message}`;
-    if (err.code === "LIMIT_FILE_SIZE") message = "Datoteka je prevelika (najviše 20 MB).";
-    if (err.code === "LIMIT_UNEXPECTED_FILE") message = "Datoteka mora biti poslana u polju 'file'.";
+    if (err.code === "LIMIT_FILE_SIZE")
+      message = "Datoteka je prevelika (najviše 20 MB).";
+    if (err.code === "LIMIT_UNEXPECTED_FILE")
+      message = "Datoteka mora biti poslana u polju 'file'.";
     return res.status(400).json({ message });
   }
 
   console.error(err);
   res.status(500).json({ message: "Greška na serveru." });
 });
-
 
 export default router;

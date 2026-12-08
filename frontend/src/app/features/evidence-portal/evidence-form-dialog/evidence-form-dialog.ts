@@ -48,7 +48,7 @@ export class EvidenceFormDialog {
   protected readonly typeLabels = EVIDENCE_TYPE_LABELS;
   protected readonly types = Object.keys(EVIDENCE_TYPE_LABELS) as EvidenceType[];
 
-    protected readonly form = inject(FormBuilder).nonNullable.group({
+  protected readonly form = inject(FormBuilder).nonNullable.group({
     type: [{ value: this.existing?.type ?? ('document' as EvidenceType), disabled: this.isEdit }],
     title: [this.existing?.title ?? '', Validators.required],
     description: this.existing?.description ?? '',
@@ -96,7 +96,7 @@ export class EvidenceFormDialog {
   }
 
   protected save(): void {
-       if (this.hasFile() && !this.file() && !this.existing?.fileName) {
+    if (this.hasFile() && !this.file() && !this.existing?.fileName) {
       this.fileError.set(this.type() === 'screenshot' ? 'Odaberite sliku.' : 'Odaberite datoteku.');
     }
 
@@ -108,7 +108,7 @@ export class EvidenceFormDialog {
     this.saving.set(true);
     this.error.set(null);
 
-     const value = this.buildValue();
+    const value = this.buildValue();
     const request = this.existing
       ? this.evidenceService.update(this.existing.id, value)
       : this.evidenceService.create(value);
@@ -139,7 +139,7 @@ export class EvidenceFormDialog {
       owner: isAttestation ? v.owner : '',
       lastReviewedAt: isAttestation ? v.lastReviewedAt : '',
       nextReviewAt: isAttestation ? v.nextReviewAt : '',
-            requirementIds: this.existing ? this.existing.requirementIds : [this.data.requirementId],
+      requirementIds: this.existing ? this.existing.requirementIds : [this.data.requirementId],
       file: this.hasFile() ? this.file() : null,
     };
   }
@@ -152,9 +152,8 @@ export class EvidenceFormDialog {
     );
     c.configText.setValidators(type === 'config' ? Validators.required : null);
     c.owner.setValidators(type === 'attestation' ? Validators.required : null);
-    c.nextReviewAt.setValidators(type === 'attestation' ? Validators.required : null);
 
-    for (const control of [c.url, c.configText, c.owner, c.nextReviewAt]) {
+    for (const control of [c.url, c.configText, c.owner]) {
       control.updateValueAndValidity();
     }
   }

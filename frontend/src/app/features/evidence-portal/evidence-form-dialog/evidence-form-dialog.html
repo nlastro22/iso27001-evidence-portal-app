@@ -76,22 +76,26 @@
           <mat-form-field appearance="outline">
             <mat-label>Sljedeći pregled</mat-label>
             <input matInput type="date" formControlName="nextReviewAt" />
-            @if (form.controls.nextReviewAt.hasError('required')) {
-              <mat-error>Datum je obavezan.</mat-error>
-            }
+            <mat-hint>Ako ostaviš prazno, računa se iz roka kontrole.</mat-hint>
           </mat-form-field>
         </div>
       }
 
       @default {
         <div class="file">
-          <input #fileInput type="file" hidden [accept]="accept()" (change)="onFileSelected($event)" />
+          <input
+            #fileInput
+            type="file"
+            hidden
+            [accept]="accept()"
+            (change)="onFileSelected($event)"
+          />
           <button mat-stroked-button type="button" (click)="fileInput.click()">
             <mat-icon>upload_file</mat-icon>
             {{ type() === 'screenshot' ? 'Odaberi sliku' : 'Odaberi datoteku' }}
           </button>
 
-                   @if (file(); as f) {
+          @if (file(); as f) {
             <span>{{ f.name }} ({{ f.size / 1024 | number: '1.0-0' }} KB)</span>
           } @else if (existing?.fileName) {
             <span class="muted">Trenutno: {{ existing?.fileName }}</span>
@@ -104,7 +108,7 @@
           <div class="field-error">{{ fileError() }}</div>
         }
 
-                @if (isEdit && existing?.fileName) {
+        @if (isEdit && existing?.fileName) {
           <div class="hint">Odaberite novu datoteku samo ako želite zamijeniti postojeću.</div>
         }
       }
